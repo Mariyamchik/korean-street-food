@@ -1,0 +1,7 @@
+node_modules/
+.env
+.pnpm-store/
+data/db.json
+public/img/uploads/*
+!public/img/uploads/.gitkeep
+.DS_Store
