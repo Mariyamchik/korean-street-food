@@ -288,7 +288,24 @@ async function api(req, res, p, qs) {
   }
   if (r('DELETE', /^\/dishes\/(\d+)$/)) {
     need(u, 'admin'); const i = db.dishes.findIndex(d => d.id == x[1]); if (i < 0) throw E(404, 'Dish not found');
-    db.dishes.splice(i, 1); save(); return out({ ok: true });
+    db.dish_trash ||= [];
+    const [dish] = db.dishes.splice(i, 1);
+    db.dish_trash.push({ dish, deleted_at: new Date().toISOString() });
+    save(); return out({ ok: true });
+  }
+  if (r('GET', /^\/dish-trash$/)) {
+    need(u, 'admin');
+    return out([...(db.dish_trash || [])].reverse());
+  }
+  if (r('POST', /^\/dish-trash\/(\d+)\/restore$/)) {
+    need(u, 'admin');
+    const id = Number(x[1]), i = (db.dish_trash || []).findIndex(row => row.dish.id === id);
+    if (i < 0) throw E(404, 'Deleted dish not found');
+    if (db.dishes.some(d => d.id === id)) throw E(409, 'Dish already exists');
+    const { dish } = db.dish_trash.splice(i, 1)[0];
+    db.dishes.push(dish);
+    db.dishes.sort((a, b) => a.id - b.id);
+    save(); return out(withRating(dish));
   }
   if (r('POST', /^\/upload$/)) {
     need(u, 'admin'); const mt = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(b.data || ''); if (!mt) throw E(400, 'Only JPG, PNG or WEBP images');
