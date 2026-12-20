@@ -1,12 +1,12 @@
 {
   "name": "korean-street-food",
   "version": "1.0.0",
-  "description": "Korean Street Food - ordering information system (Basics of Information Systems exam project)",
+  "description": "Korean Street Food - ordering information system",
   "main": "server.js",
   "scripts": {
-    "build": "node build.cjs",
-    "start": "node build.cjs && node --env-file-if-exists=.env server.js",
-    "dev": "node build.cjs && node --watch --env-file-if-exists=.env server.js"
+    "build": "unzip -oq site-assets.zip && node build.cjs",
+    "start": "npm run build && node --env-file-if-exists=.env server.js",
+    "dev": "npm run build && node --watch --env-file-if-exists=.env server.js"
   },
   "engines": {
     "node": ">=22"
